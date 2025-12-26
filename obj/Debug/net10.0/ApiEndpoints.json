@@ -18,9 +18,9 @@
     ]
   },
   {
-    "ContainingType": "AssetsController",
-    "Method": "GetAssets",
-    "RelativePath": "api/Assets",
+    "ContainingType": "AdminController",
+    "Method": "Dashboard",
+    "RelativePath": "api/admin/dashboard",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
@@ -29,39 +29,48 @@
   },
   {
     "ContainingType": "AssetsController",
-    "Method": "UpdateAsset",
-    "RelativePath": "api/Assets/{id}",
-    "HttpMethod": "PUT",
+    "Method": "GetAssets",
+    "RelativePath": "api/assets",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AssetsController",
+    "Method": "GetAssetDetails",
+    "RelativePath": "api/assets/{id}",
+    "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
     "Parameters": [
       {
         "Name": "id",
         "Type": "System.Int32",
-        "IsRequired": true
-      },
-      {
-        "Name": "updatedAsset",
-        "Type": "Asset",
         "IsRequired": true
       }
     ],
     "ReturnTypes": []
   },
   {
-    "ContainingType": "AssetsController",
-    "Method": "DeleteAsset",
-    "RelativePath": "api/Assets/{id}",
-    "HttpMethod": "DELETE",
+    "ContainingType": "TechnicianController",
+    "Method": "Dashboard",
+    "RelativePath": "api/technician/dashboard",
+    "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.Int32",
-        "IsRequired": true
-      }
-    ],
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TestController",
+    "Method": "GetUsers",
+    "RelativePath": "api/Test/users",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
     "ReturnTypes": []
   }
 ]

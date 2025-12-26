@@ -1,10 +1,27 @@
-﻿namespace AssetFlow.Auth.Models;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-public class User
+namespace AssetFlow.Auth.Models
 {
-    public int user_id { get; set; }
-    public string email { get; set; }
-    public string name { get; set; }
-    public string role { get; set; }  // Admin or Technician
-    public string azure_ad_id { get; set; }  // oid from Azure AD
+    public class User
+    {
+        [Key]
+        [Column("user_id")]
+        public int UserId { get; set; }
+
+        [Column("email")]
+        public string Email { get; set; }
+
+        [Column("name")]
+        public string Name { get; set; }
+
+        [Column("role")]
+        public string Role { get; set; }
+
+        [Column("azure_ad_id")]
+        public string AzureAdId { get; set; }
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
+    }
 }

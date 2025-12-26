@@ -1,55 +1,70 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Identity.Web;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+using Microsoft.Identity.Web;
+using AssetFlow.Auth.Data;
+
+using System.Text.Json.Serialization;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ADD THIS ??
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
+
+// =======================
+// Controllers
+// =======================
 builder.Services.AddControllers();
 
-// DB
+// =======================
+// Database
+// =======================
 builder.Services.AddDbContext<UserDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("MySqlConnection")
+    );
+});
 
-// Azure AD Auth
+// =======================
+// Authentication (Azure AD - optional for now)
+// =======================
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
 
-// Role Policies
-builder.Services.AddAuthorization(options =>
+// =======================
+// Authorization
+// =======================
+builder.Services.AddAuthorization();
+
+// =======================
+// CORS (FRONTEND ACCESS)
+// =======================
+builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
-    options.AddPolicy("TechnicianOnly", p => p.RequireRole("Technician"));
-    options.AddPolicy("AdminOrTech", p => p.RequireRole("Admin", "Technician"));
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:3000")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
 });
 
 var app = builder.Build();
 
+// =======================
+// Middleware Order (VERY IMPORTANT)
+// =======================
+app.UseCors("AllowFrontend");   // ✅ MUST be before auth
+
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Inject roles middleware
-app.Use(async (context, next) =>
-{
-    if (context.User.Identity?.IsAuthenticated == true)
-    {
-        var oid = context.User.FindFirst("oid")?.Value;
-        var db = context.RequestServices.GetRequiredService<UserDbContext>();
-        var user = db.Users.FirstOrDefault(u => u.azure_ad_id == oid);
-
-        if (user != null)
-        {
-            var identity = context.User.Identity as ClaimsIdentity;
-            identity?.AddClaim(new Claim(ClaimTypes.Role, user.role));
-        }
-    }
-    await next();
-});
-
-// Map controllers
 app.MapControllers();
-
-app.MapGet("/", () => "API Running");
+app.MapGet("/", () => "AssetFlow API Running");
 
 app.Run();
